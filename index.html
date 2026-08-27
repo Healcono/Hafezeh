@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بازی حافظه - پیشگیری از سرطان مثانه</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200;400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-start: #E3F2FD;
+            --bg-end: #E0F2F1;
+            --primary-blue: #0D47A1;
+            --mid-blue: #1565C0;
+            --light-blue: #BBDEFB;
+            --pale-blue: #E3F2FD;
+            --primary-green: #1B5E20;
+            --mid-green: #2E7D32;
+            --light-green: #C8E6C9;
+            --pale-green: #E8F5E9;
+            --accent-teal: #00897B;
+            --text-dark: #0D1B2A;
+            --text-body: #37474F;
+            --text-muted: #78909C;
+            --card-bg: #FFFFFF;
+            --card-hidden-bg: linear-gradient(145deg, #E3F2FD 0%, #E0F2F1 100%);
+            --shadow-sm: 0 2px 8px rgba(13,71,161,0.08);
+            --shadow-md: 0 4px 20px rgba(13,71,161,0.12);
+            --shadow-lg: 0 8px 35px rgba(13,71,161,0.18);
+            --radius: 14px;
+            --radius-sm: 8px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: linear-gradient(160deg, var(--bg-start) 0%, #F1F8E9 40%, var(--bg-end) 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: var(--text-body);
+            position: relative;
+        }
+
+        /* === پس‌زمینه متحرک === */
+        .bg-blobs {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+        }
+        .bg-blobs .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.35;
+            animation: blobFloat 20s ease-in-out infinite alternate;
+        }
+        .blob-1 { width: 400px; height: 400px; background: #90CAF9; top: -10%; right: -5%; animation-delay: 0s; }
+        .blob-2 { width: 350px; height: 350px; background: #A5D6A7; bottom: -8%; left: -5%; animation-delay: -7s; }
+        .blob-3 { width: 280px; height: 280px; background: #80DEEA; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: -13s; }
+
+        @keyframes blobFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -40px) scale(1.08); }
+            66% { transform: translate(-20px, 25px) scale(0.95); }
+            100% { transform: translate(15px, -15px) scale(1.03); }
+        }
+
+        /* === صفحه شروع === */
+        #start-screen {
+            position: fixed; inset: 0; z-index: 100;
+            display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(160deg, var(--bg-start) 0%, #F1F8E9 40%, var(--bg-end) 100%);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        #start-screen.hidden {
+            opacity: 0; transform: scale(1.05); pointer-events: none;
+        }
+        .start-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 48px 40px;
+            max-width: 520px;
+            width: 90%;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+        .start-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 5px;
+            background: linear-gradient(90deg, var(--mid-blue), var(--accent-teal), var(--mid-green));
+        }
+        .start-icon {
+            width: 90px; height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--pale-blue), var(--pale-green));
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 36px;
+            color: var(--mid-blue);
+            box-shadow: 0 0 0 8px rgba(21,101,192,0.06);
+        }
+        .start-card h1 {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .start-card .subtitle {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent-teal);
+            margin-bottom: 20px;
+        }
+        .start-card p {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            line-height: 1.9;
+            margin-bottom: 32px;
+        }
+        .btn-start {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: linear-gradient(135deg, var(--mid-blue), var(--accent-teal));
+            color: #fff;
+            border: none;
+            padding: 16px 48px;
+            border-radius: 60px;
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 25px rgba(13,71,161,0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(13,71,161,0.4); }
+        .btn-start:active { transform: translateY(0); }
+
+        /* === صفحه بازی === */
+        #game-screen {
+            position: relative; z-index: 1;
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 20px 16px 40px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease 0.3s, transform 0.5s ease 0.3s;
+        }
+        #game-screen.visible { opacity: 1; transform: translateY(0); }
+
+        /* هدر آمار */
+        .game-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+            padding: 16px 20px;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(12px);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(187,222,251,0.4);
+        }
+        .stat-item {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 0.85rem; color: var(--text-muted);
+        }
+        .stat-item i { font-size: 1rem; }
+        .stat-item .stat-value {
+            font-weight: 900; font-size: 1.05rem; color: var(--text-dark);
+            min-width: 24px; text-align: center;
+        }
+        .stat-item.streak-active .stat-value { color: var(--accent-teal); }
+        .btn-mute {
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            border: 1.5px solid var(--light-blue);
+            background: var(--pale-blue);
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.95rem;
+            color: var(--mid-blue);
+            transition: background 0.2s, transform 0.15s;
+        }
+        .btn-mute:hover { background: var(--light-blue); transform: scale(1.08); }
+
+        /* راهنمای نوع کارت */
+        .card-legend {
+            display: flex; justify-content: center; gap: 24px;
+            margin-bottom: 18px;
+            font-size: 0.8rem; color: var(--text-muted);
+        }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .legend-dot {
+            width: 12px; height: 12px; border-radius: 4px;
+        }
+        .legend-dot.action { background: var(--mid-blue); }
+        .legend-dot.benefit { background: var(--mid-green); }
+
+        /* گرید کارت‌ها */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            perspective: 1200px;
+        }
+        @media (max-width: 600px) {
+            .card-grid { gap: 8px; }
+            .game-header { padding: 12px 14px; gap: 6px; }
+            .stat-item { font-size: 0.75rem; }
+            .stat-item .stat-value { font-size: 0.9rem; }
+        }
+
+        /* اسلات کارت */
+        .card-slot {
+            aspect-ratio: 3/4;
+            position: relative;
+            transition: transform 0.8s cubic-bezier(0.4,0,0.2,1), opacity 0.8s ease;
+        }
+        .card-slot.matched-out {
+            transform: scale(0.7) translateY(-30px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* فلیپر ۳ بعدی */
+        .card-flipper {
+            width: 100%; height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+            cursor: pointer;
+        }
+        .card-flipper.flipped { transform: rotateY(180deg); }
+        .card-flipper.shake {
+            animation: shakeFlipped 0.5s ease;
+        }
+
+        @keyframes shakeFlipped {
+            0%, 100% { transform: rotateY(180deg) translateX(0); }
+            15% { transform: rotateY(180deg) translateX(-8px); }
+            30% { transform: rotateY(180deg) translateX(7px); }
+            45% { transform: rotateY(180deg) translateX(-6px); }
+            60% { transform: rotateY(180deg) translateX(5px); }
+            75% { transform: rotateY(180deg) translateX(-3px); }
+            90% { transform: rotateY(180deg) translateX(2px); }
+        }
+
+        /* faces */
+        .card-face {
+            position: absolute; inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: var(--radius);
+            overflow: hidden;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+        }
+
+        /* پشت کارت (مخفی) */
+        .card-front {
+            background: var(--card-hidden-bg);
+            border: 2px solid rgba(187,222,251,0.5);
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow 0.25s, transform 0.25s;
+        }
+        .card-slot:not(.matched-out):hover .card-front {
+            box-shadow: var(--shadow-md);
+            transform: scale(1.03);
+        }
+        .card-front-icon {
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            color: var(--mid-blue);
+            opacity: 0.35;
+        }
+        .card-front-pattern {
+            position: absolute; inset: 0;
+            background-image:
+                radial-gradient(circle at 20% 80%, rgba(21,101,192,0.04) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0,137,123,0.04) 0%, transparent 50%);
+        }
+
+        /* روی کارت (آشکار) */
+        .card-back {
+            transform: rotateY(180deg);
+            background: var(--card-bg);
+            border: 2px solid transparent;
+            box-shadow: var(--shadow-md);
+            padding: 10px 8px;
+            text-align: center;
+            gap: 6px;
+        }
+        .card-back.type-action {
+            border-color: var(--light-blue);
+        }
+        .card-back.type-action .card-type-badge {
+            background: var(--pale-blue);
+            color: var(--mid-blue);
+        }
+        .card-back.type-benefit {
+            border-color: var(--light-green);
+        }
+        .card-back.type-benefit .card-type-badge {
+            background: var(--pale-green);
+            color: var(--mid-green);
+        }
+        .card-type-badge {
+            font-size: clamp(0.55rem, 1.2vw, 0.7rem);
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            display: inline-flex; align-items: center; gap: 4px;
+            white-space: nowrap;
+        }
+        .card-text {
+            font-size: clamp(0.7rem, 1.6vw, 0.92rem);
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1.6;
+            display: flex; align-items: center; justify-content: center;
+            flex: 1;
+            padding: 4px;
+        }
+
+        /* === مودال پایان === */
+        #end-overlay {
+            position: fixed; inset: 0; z-index: 200;
+            background: rgba(13,27,42,0.55);
+            backdrop-filter: blur(6px);
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.5s ease;
+            padding: 20px;
+        }
+        #end-overlay.visible { opacity: 1; pointer-events: all; }
+
+        .end-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 40px 36px;
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(30px) scale(0.95);
+            transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1);
+            position: relative;
+            overflow: hidden;
+        }
+        #end-overlay.visible .end-card { transform: translateY(0) scale(1); }
+        .end-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 5px;
+            background: linear-gradient(90deg, var(--mid-blue), var(--accent-teal), var(--mid-green));
+        }
+
+        .end-stars {
+            display: flex; justify-content: center; gap: 8px;
+            margin-bottom: 16px;
+            font-size: 2.2rem;
+        }
+        .end-stars .star { color: #E0E0E0; transition: color 0.3s, transform 0.4s; }
+        .end-stars .star.earned { color: #F9A825; transform: scale(1.1); }
+        .end-stars .star.earned:nth-child(2) { transition-delay: 0.15s; }
+        .end-stars .star.earned:nth-child(3) { transition-delay: 0.3s; }
+
+        .end-message {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+        .end-stats {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+        .end-fact-box {
+            background: linear-gradient(135deg, var(--pale-blue), var(--pale-green));
+            border-radius: var(--radius-sm);
+            padding: 16px 18px;
+            margin-bottom: 28px;
+            text-align: right;
+        }
+        .end-fact-box .fact-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--accent-teal);
+            margin-bottom: 6px;
+            display: flex; align-items: center; gap: 5px;
+        }
+        .end-fact-box .fact-text {
+            font-size: 0.88rem;
+            color: var(--text-body);
+            line-height: 1.9;
+        }
+        .btn-restart {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: linear-gradient(135deg, var(--mid-blue), var(--accent-teal));
+            color: #fff;
+            border: none;
+            padding: 14px 44px;
+            border-radius: 60px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 25px rgba(13,71,161,0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-restart:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(13,71,161,0.4); }
+        .btn-restart:active { transform: translateY(0); }
+
+        /* === کانفتی === */
+        #confetti-canvas {
+            position: fixed; inset: 0; z-index: 190;
+            pointer-events: none;
+        }
+
+        /* === اعلان زنجیره === */
+        .streak-toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            background: linear-gradient(135deg, var(--mid-blue), var(--accent-teal));
+            color: #fff;
+            padding: 14px 32px;
+            border-radius: 60px;
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: 900;
+            box-shadow: 0 8px 30px rgba(13,71,161,0.35);
+            z-index: 150;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s, transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        .streak-toast.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* کاهش حرکت */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- پس‌زمینه متحرک -->
+    <div class="bg-blobs" aria-hidden="true">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- صفحه شروع -->
+    <div id="start-screen" role="dialog" aria-label="صفحه شروع بازی">
+        <div class="start-card">
+            <div class="start-icon">
+                <i class="fa-solid fa-shield-heart"></i>
+            </div>
+            <h1>بازی حافظه</h1>
+            <div class="subtitle">پیشگیری از سرطان مثانه</div>
+            <p>
+                کارت‌ها را برگردانید و هر <strong>اقدام پیشگیرانه</strong> را با
+                <strong>فایده سلامتی</strong> متناسب آن پیدا کنید.
+                <br>با هر بازی، دانش سلامت خود را افزایش دهید.
+            </p>
+            <button class="btn-start" id="btn-start" aria-label="شروع بازی">
+                <i class="fa-solid fa-play"></i>
+                شروع بازی
+            </button>
+        </div>
+    </div>
+
+    <!-- صفحه بازی -->
+    <main id="game-screen">
+        <header class="game-header">
+            <div class="stat-item">
+                <i class="fa-solid fa-hand-pointer" style="color:var(--mid-blue)"></i>
+                <span>حرکات:</span>
+                <span class="stat-value" id="stat-moves">0</span>
+            </div>
+            <div class="stat-item">
+                <i class="fa-solid fa-xmark" style="color:#E53935"></i>
+                <span>خطا:</span>
+                <span class="stat-value" id="stat-misses">0</span>
+            </div>
+            <div class="stat-item" id="streak-stat">
+                <i class="fa-solid fa-fire" style="color:var(--accent-teal)"></i>
+                <span>زنجیره:</span>
+                <span class="stat-value" id="stat-streak">0</span>
+            </div>
+            <div class="stat-item">
+                <i class="fa-regular fa-clock" style="color:var(--text-muted)"></i>
+                <span class="stat-value" id="stat-time">00:00</span>
+            </div>
+            <button class="btn-mute" id="btn-mute" aria-label="قطع/وصل صدا">
+                <i class="fa-solid fa-volume-high"></i>
+            </button>
+        </header>
+
+        <div class="card-legend">
+            <div class="legend-item">
+                <span class="legend-dot action"></span>
+                اقدام پیشگیرانه
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot benefit"></span>
+                فایده سلامتی
+            </div>
+        </div>
+
+        <section class="card-grid" id="card-grid" aria-label="گرید کارت‌های بازی"></section>
+    </main>
+
+    <!-- اعلان زنجیره -->
+    <div class="streak-toast" id="streak-toast" aria-live="polite"></div>
+
+    <!-- کانفتی -->
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- مودال پایان -->
+    <div id="end-overlay" role="dialog" aria-label="پایان بازی">
+        <div class="end-card">
+            <div class="end-stars" id="end-stars">
+                <i class="fa-solid fa-star star" data-i="0"></i>
+                <i class="fa-solid fa-star star" data-i="1"></i>
+                <i class="fa-solid fa-star star" data-i="2"></i>
+            </div>
+            <div class="end-message" id="end-message"></div>
+            <div class="end-stats" id="end-stats"></div>
+            <div class="end-fact-box">
+                <div class="fact-label">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    واقعیت پزشکی
+                </div>
+                <div class="fact-text" id="end-fact"></div>
+            </div>
+            <button class="btn-restart" id="btn-restart" aria-label="بازی مجدد">
+                <i class="fa-solid fa-rotate-right"></i>
+                بازی مجدد
+            </button>
+        </div>
+    </div>
+
+    <script>
+    /* =============================================
+       داده‌های بازی - جفت‌های اقدام و فایده
+    ============================================= */
+    const PAIRS = [
+        { id: 1, action: "ترک سیگار", benefit: "حذف مواد شیمیایی مضر از ادرار" },
+        { id: 2, action: "آبرسانی کافی", benefit: "رقیق‌سازی مواد سرطان‌زا" },
+        { id: 3, action: "محدودیت تماس شیمیایی", benefit: "محافظت از دیواره مثانه" },
+        { id: 4, action: "مصرف میوه و سبزیجات", benefit: "افزایش آنتی‌اکسیدان‌ها" },
+        { id: 5, action: "نوشیدن چای سبز", benefit: "اثرات ضد سرطانی قوی" },
+        { id: 6, action: "ورزش منظم", benefit: "تقویت سیستم ایمنی بدن" },
+        { id: 7, action: "مصرف ویتامین D", benefit: "کاهش رشد سلول‌های سرطانی" },
+        { id: 8, action: "عدم نگهداری ادرار", benefit: "کاهش تماس سموم با مثانه" }
+    ];
+
+    const MEDICAL_FACT = "سرطان مثانه ششمین سرطان شایع در جهان است. تحقیقات نشان می‌دهد مصرف روزانه حداقل ۸ لیوان آب می‌تواند خطر ابتلا را تا ۵۰ درصد کاهش دهد. سیگار عامل حدود نیمی از موارد سرطان مثانه است و ترک آن مؤثرترین اقدام پیشگیری محسوب می‌شود.";
+
+    const MESSAGES = [
+        "عالی! شما حافظه فوق‌العاده‌ای دارید!",
+        "خوب بود! با تمرین بیشتر بهتر می‌شوید!",
+        "ادامه دهید! هر بار بهتر می‌شوید!"
+    ];
+
+    const HIDDEN_ICONS = [
+        "fa-solid fa-droplet",
+        "fa-solid fa-leaf",
+        "fa-solid fa-shield-halved",
+        "fa-solid fa-heart-pulse",
+        "fa-solid fa-apple-whole",
+        "fa-solid fa-mug-hot",
+        "fa-solid fa-person-running",
+        "fa-solid fa-sun"
+    ];
+
+    /* =============================================
+       وضعیت بازی
+    ============================================= */
+    let cards = [];
+    let flippedIndices = [];
+    let matchedCount = 0;
+    let totalPairs = PAIRS.length;
+    let moves = 0;
+    let misses = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let isLocked = false;
+    let timerInterval = null;
+    let seconds = 0;
+    let audioCtx = null;
+    let bgMusicGain = null;
+    let isMuted = false;
+    let gameStarted = false;
+
+    /* =============================================
+       عناصر DOM
+    ============================================= */
+    const startScreen = document.getElementById('start-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const cardGrid = document.getElementById('card-grid');
+    const statMoves = document.getElementById('stat-moves');
+    const statMisses = document.getElementById('stat-misses');
+    const statStreak = document.getElementById('stat-streak');
+    const statTime = document.getElementById('stat-time');
+    const streakStat = document.getElementById('streak-stat');
+    const streakToast = document.getElementById('streak-toast');
+    const endOverlay = document.getElementById('end-overlay');
+    const endStars = document.getElementById('end-stars');
+    const endMessage = document.getElementById('end-message');
+    const endStats = document.getElementById('end-stats');
+    const endFact = document.getElementById('end-fact');
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+
+    /* =============================================
+       صداها - Web Audio API
+    ============================================= */
+    function initAudio() {
+        if (audioCtx) return;
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        startBgMusic();
+    }
+
+    /* صدای مطابقت - زنگ ملایم */
+    function playMatchSound() {
+        if (!audioCtx || isMuted) return;
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0, now + i * 0.08);
+            gain.gain.linearRampToValueAtTime(0.15, now + i * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.6);
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.65);
+        });
+    }
+
+    /* صدای زنجیره - فنفر تسلی‌بخش */
+    function playStreakFanfare() {
+        if (!audioCtx || isMuted) return;
+        const now = audioCtx.currentTime;
+        const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+        notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = freq;
+            const t = now + i * 0.07;
+            gain.gain.setValueAtTime(0, t);
+            gain.gain.linearRampToValueAtTime(0.12, t + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.55);
+        });
+    }
+
+    /* صدای خطا */
+    function playMissSound() {
+        if (!audioCtx || isMuted) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.linearRampToValueAtTime(200, now + 0.25);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.35);
+    }
+
+    /* موسیقی پس‌زمینه آرام */
+    function startBgMusic() {
+        if (!audioCtx) return;
+        bgMusicGain = audioCtx.createGain();
+        bgMusicGain.gain.value = isMuted ? 0 : 0.04;
+        bgMusicGain.connect(audioCtx.destination);
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 400;
+        filter.Q.value = 0.5;
+        filter.connect(bgMusicGain);
+
+        /* لایه‌های پد آرام */
+        const layers = [
+            { freq: 110, type: 'sine', vol: 0.6 },
+            { freq: 165, type: 'triangle', vol: 0.35 },
+            { freq: 220, type: 'sine', vol: 0.2 },
+            { freq: 330, type: 'triangle', vol: 0.1 }
+        ];
+
+        layers.forEach(l => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = l.type;
+            osc.frequency.value = l.freq;
+            g.gain.value = l.vol;
+            /* لرزش آرام برای حس زنده بودن */
+            const lfo = audioCtx.createOscillator();
+            const lfoGain = audioCtx.createGain();
+            lfo.type = 'sine';
+            lfo.frequency.value = 0.08 + Math.random() * 0.12;
+            lfoGain.gain.value = l.vol * 0.3;
+            lfo.connect(lfoGain).connect(g.gain);
+            lfo.start();
+
+            osc.connect(g).connect(filter);
+            osc.start();
+        });
+    }
+
+    function toggleMute() {
+        isMuted = !isMuted;
+        const icon = document.querySelector('#btn-mute i');
+        icon.className = isMuted ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high';
+        if (bgMusicGain) {
+            bgMusicGain.gain.linearRampToValueAtTime(isMuted ? 0 : 0.04, audioCtx.currentTime + 0.3);
+        }
+    }
+
+    /* =============================================
+       تایمر
+    ============================================= */
+    function startTimer() {
+        seconds = 0;
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            seconds++;
+            updateTimerDisplay();
+        }, 1000);
+    }
+
+    function stopTimer() {
+        clearInterval(timerInterval);
+    }
+
+    function updateTimerDisplay() {
+        const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const s = String(seconds % 60).padStart(2, '0');
+        statTime.textContent = m + ':' + s;
+    }
+
+    /* =============================================
+       ساخت و مدیریت کارت‌ها
+    ============================================= */
+    function buildCards() {
+        cards = [];
+        PAIRS.forEach((pair, idx) => {
+            cards.push({
+                pairId: pair.id,
+                type: 'action',
+                text: pair.action,
+                icon: HIDDEN_ICONS[idx],
+                matched: false
+            });
+            cards.push({
+                pairId: pair.id,
+                type: 'benefit',
+                text: pair.benefit,
+                icon: HIDDEN_ICONS[idx],
+                matched: false
+            });
+        });
+        shuffleArray(cards);
+    }
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+    }
+
+    function renderGrid() {
+        cardGrid.innerHTML = '';
+        cards.forEach((card, index) => {
+            const slot = document.createElement('div');
+            slot.className = 'card-slot';
+            slot.dataset.index = index;
+
+            const flipper = document.createElement('div');
+            flipper.className = 'card-flipper';
+            flipper.dataset.index = index;
+            flipper.setAttribute('role', 'button');
+            flipper.setAttribute('tabindex', '0');
+            flipper.setAttribute('aria-label', 'کارت پنهان');
+
+            /* صورت پشت (مخفی) */
+            const front = document.createElement('div');
+            front.className = 'card-face card-front';
+            front.innerHTML = `
+                <div class="card-front-pattern"></div>
+                <i class="${card.icon} card-front-icon"></i>
+            `;
+
+            /* صورت روی (آشکار) */
+            const back = document.createElement('div');
+            back.className = 'card-face card-back type-' + card.type;
+            const badgeIcon = card.type === 'action' ? 'fa-shield-halved' : 'fa-seedling';
+            const badgeText = card.type === 'action' ? 'اقدام پیشگیرانه' : 'فایده سلامتی';
+            back.innerHTML = `
+                <span class="card-type-badge">
+                    <i class="fa-solid ${badgeIcon}"></i>
+                    ${badgeText}
+                </span>
+                <span class="card-text">${card.text}</span>
+            `;
+
+            flipper.appendChild(front);
+            flipper.appendChild(back);
+            slot.appendChild(flipper);
+            cardGrid.appendChild(slot);
+
+            flipper.addEventListener('click', () => handleCardClick(index));
+            flipper.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleCardClick(index);
+                }
+            });
+        });
+    }
+
+    /* =============================================
+       مکانیک بازی
+    ============================================= */
+    function handleCardClick(index) {
+        if (isLocked) return;
+        if (cards[index].matched) return;
+        if (flippedIndices.includes(index)) return;
+
+        if (!gameStarted) {
+            gameStarted = true;
+            startTimer();
+        }
+
+        const flipper = cardGrid.querySelectorAll('.card-flipper')[index];
+        flipper.classList.add('flipped');
+        flipper.setAttribute('aria-label', cards[index].text);
+        flippedIndices.push(index);
+
+        if (flippedIndices.length === 2) {
+            moves++;
+            statMoves.textContent = moves;
+            isLocked = true;
+
+            const [i1, i2] = flippedIndices;
+            const c1 = cards[i1];
+            const c2 = cards[i2];
+
+            if (c1.pairId === c2.pairId && c1.type !== c2.type) {
+                /* مطابقت */
+                handleMatch(i1, i2);
+            } else {
+                /* عدم مطابقت */
+                handleMismatch(i1, i2);
+            }
+        }
+    }
+
+    function handleMatch(i1, i2) {
+        cards[i1].matched = true;
+        cards[i2].matched = true;
+        matchedCount++;
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+        statStreak.textContent = streak;
+
+        if (streak >= 2) {
+            streakStat.classList.add('streak-active');
+            showStreakToast(streak);
+            playStreakFanfare();
+        } else {
+            playMatchSound();
+        }
+
+        setTimeout(() => {
+            const slots = cardGrid.querySelectorAll('.card-slot');
+            slots[i1].classList.add('matched-out');
+            slots[i2].classList.add('matched-out');
+            flippedIndices = [];
+            isLocked = false;
+
+            if (matchedCount === totalPairs) {
+                setTimeout(endGame, 500);
+            }
+        }, 600);
+    }
+
+    function handleMismatch(i1, i2) {
+        misses++;
+        streak = 0;
+        statMisses.textContent = misses;
+        statStreak.textContent = '0';
+        streakStat.classList.remove('streak-active');
+        playMissSound();
+
+        const flippers = cardGrid.querySelectorAll('.card-flipper');
+
+        setTimeout(() => {
+            flippers[i1].classList.add('shake');
+            flippers[i2].classList.add('shake');
+        }, 400);
+
+        setTimeout(() => {
+            flippers[i1].classList.remove('shake', 'flipped');
+            flippers[i2].classList.remove('shake', 'flipped');
+            flippers[i1].setAttribute('aria-label', 'کارت پنهان');
+            flippers[i2].setAttribute('aria-label', 'کارت پنهان');
+            flippedIndices = [];
+            isLocked = false;
+        }, 1100);
+    }
+
+    function showStreakToast(count) {
+        streakToast.textContent = 'زنجیره ' + count + '!';
+        streakToast.classList.add('show');
+        setTimeout(() => {
+            streakToast.classList.remove('show');
+        }, 1200);
+    }
+
+    /* =============================================
+       پایان بازی
+    ============================================= */
+    function endGame() {
+        stopTimer();
+        const stars = calculateStars();
+        showConfetti();
+        setTimeout(() => {
+            endMessage.textContent = MESSAGES[3 - stars];
+            endStats.textContent = `${moves} حرکت  |  ${misses} خطا  |  ${formatTime(seconds)}  |  بهترین زنجیره: ${bestStreak}`;
+            endFact.textContent = MEDICAL_FACT;
+
+            const starEls = endStars.querySelectorAll('.star');
+            starEls.forEach((el, i) => {
+                el.classList.toggle('earned', i < stars);
+            });
+
+            endOverlay.classList.add('visible');
+        }, 600);
+    }
+
+    function calculateStars() {
+        if (misses <= 2) return 3;
+        if (misses <= 5) return 2;
+        return 1;
+    }
+
+    function formatTime(s) {
+        const m = String(Math.floor(s / 60)).padStart(2, '0');
+        const sec = String(s % 60).padStart(2, '0');
+        return m + ':' + sec;
+    }
+
+    /* =============================================
+       کانفتی
+    ============================================= */
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function showConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        confettiParticles = [];
+
+        const colors = ['#1565C0', '#00ACC1', '#2E7D32', '#43A047', '#F9A825', '#FF7043', '#AB47BC', '#26C6DA'];
+        for (let i = 0; i < 180; i++) {
+            confettiParticles.push({
+                x: Math.random() * confettiCanvas.width,
+                y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+                w: Math.random() * 10 + 5,
+                h: Math.random() * 6 + 3,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vx: (Math.random() - 0.5) * 4,
+                vy: Math.random() * 3 + 2,
+                rotation: Math.random() * 360,
+                rotSpeed: (Math.random() - 0.5) * 12,
+                opacity: 1
+            });
+        }
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        animateConfetti();
+    }
+
+    function animateConfetti() {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        let alive = false;
+
+        confettiParticles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.05;
+            p.rotation += p.rotSpeed;
+            if (p.y > confettiCanvas.height + 20) {
+                p.opacity -= 0.02;
+            }
+            if (p.opacity <= 0) return;
+            alive = true;
+
+            confettiCtx.save();
+            confettiCtx.translate(p.x, p.y);
+            confettiCtx.rotate((p.rotation * Math.PI) / 180);
+            confettiCtx.globalAlpha = Math.max(0, p.opacity);
+            confettiCtx.fillStyle = p.color;
+            confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            confettiCtx.restore();
+        });
+
+        if (alive) {
+            confettiAnimId = requestAnimationFrame(animateConfetti);
+        } else {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiAnimId = null;
+        }
+    }
+
+    /* =============================================
+       شروع و راه‌اندازی مجدد
+    ============================================= */
+    function startGame() {
+        matchedCount = 0;
+        moves = 0;
+        misses = 0;
+        streak = 0;
+        bestStreak = 0;
+        flippedIndices = [];
+        isLocked = false;
+        gameStarted = false;
+        stopTimer();
+        seconds = 0;
+        updateTimerDisplay();
+        statMoves.textContent = '0';
+        statMisses.textContent = '0';
+        statStreak.textContent = '0';
+        streakStat.classList.remove('streak-active');
+        endOverlay.classList.remove('visible');
+
+        buildCards();
+        renderGrid();
+
+        startScreen.classList.add('hidden');
+        gameScreen.classList.add('visible');
+    }
+
+    function restartGame() {
+        endOverlay.classList.remove('visible');
+        if (confettiAnimId) {
+            cancelAnimationFrame(confettiAnimId);
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiAnimId = null;
+        }
+
+        matchedCount = 0;
+        moves = 0;
+        misses = 0;
+        streak = 0;
+        bestStreak = 0;
+        flippedIndices = [];
+        isLocked = false;
+        gameStarted = false;
+        stopTimer();
+        seconds = 0;
+        updateTimerDisplay();
+        statMoves.textContent = '0';
+        statMisses.textContent = '0';
+        statStreak.textContent = '0';
+        streakStat.classList.remove('streak-active');
+
+        buildCards();
+        renderGrid();
+    }
+
+    /* =============================================
+       رویدادها
+    ============================================= */
+    document.getElementById('btn-start').addEventListener('click', () => {
+        initAudio();
+        startGame();
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+        restartGame();
+    });
+
+    document.getElementById('btn-mute').addEventListener('click', toggleMute);
+
+    window.addEventListener('resize', () => {
+        if (confettiAnimId) {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+    });
+    </script>
+</body>
+</html>
